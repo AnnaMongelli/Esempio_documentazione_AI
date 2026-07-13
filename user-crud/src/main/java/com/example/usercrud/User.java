@@ -1,5 +1,7 @@
 package com.example.usercrud;
 
+import java.util.Objects;
+
 public class User {
 
     private int id;
@@ -49,5 +51,24 @@ public class User {
     @Override
     public String toString() {
         return "User{id=" + id + ", name='" + name + "', email='" + email + "', age=" + age + "}";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof User other)) {
+            return false;
+        }
+        return id == other.id
+                && age == other.age
+                && Objects.equals(name, other.name)
+                && Objects.equals(email, other.email);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, email, age);
     }
 }

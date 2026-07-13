@@ -4,8 +4,13 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.regex.Pattern;
 
 public class Main {
+
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@.]+\\.[^\\s@]+$");
+    private static final int MIN_AGE = 0;
+    private static final int MAX_AGE = 150;
 
     public static void main(String[] args) {
         UserRepository repository = new UserRepository(Path.of("users.json"));
@@ -43,11 +48,9 @@ public class Main {
     }
 
     private static void createUser(Scanner scanner, UserRepository repository) {
-        System.out.print("Nome: ");
-        String name = scanner.nextLine().trim();
-        System.out.print("Email: ");
-        String email = scanner.nextLine().trim();
-        int age = readInt(scanner, "Eta': ");
+        String name = readNonBlank(scanner, "Nome: ");
+        String email = readEmail(scanner, "Email: ");
+        int age = readAge(scanner, "Eta': ");
         User created = repository.create(name, email, age);
         System.out.println("Utente creato: " + created);
     }
@@ -69,11 +72,9 @@ public class Main {
 
     private static void updateUser(Scanner scanner, UserRepository repository) {
         int id = readInt(scanner, "Id da aggiornare: ");
-        System.out.print("Nuovo nome: ");
-        String name = scanner.nextLine().trim();
-        System.out.print("Nuova email: ");
-        String email = scanner.nextLine().trim();
-        int age = readInt(scanner, "Nuova eta': ");
+        String name = readNonBlank(scanner, "Nuovo nome: ");
+        String email = readEmail(scanner, "Nuova email: ");
+        int age = readAge(scanner, "Nuova eta': ");
         boolean updated = repository.update(id, name, email, age);
         System.out.println(updated ? "Utente aggiornato." : "Utente non trovato.");
     }
@@ -93,6 +94,37 @@ public class Main {
             } catch (NumberFormatException e) {
                 System.out.println("Valore non valido, inserisci un numero intero.");
             }
+        }
+    }
+
+    private static String readNonBlank(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            if (!input.isEmpty()) {
+                return input;
+            }
+            System.out.println("Il valore non puo' essere vuoto.");
+        }
+    }
+
+    private static String readEmail(Scanner scanner, String prompt) {
+        while (true) {
+            String email = readNonBlank(scanner, prompt);
+            if (EMAIL_PATTERN.matcher(email).matches()) {
+                return email;
+            }
+            System.out.println("Email non valida.");
+        }
+    }
+
+    private static int readAge(Scanner scanner, String prompt) {
+        while (true) {
+            int age = readInt(scanner, prompt);
+            if (age >= MIN_AGE && age <= MAX_AGE) {
+                return age;
+            }
+            System.out.println("Eta' non valida, inserisci un valore tra " + MIN_AGE + " e " + MAX_AGE + ".");
         }
     }
 }

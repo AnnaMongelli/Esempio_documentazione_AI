@@ -52,3 +52,11 @@ There is no linter configured in this repo.
 ## Tests
 
 JUnit 5 (Jupiter) tests live under `src/test/java/com/example/usercrud`, mirroring the main package: `UserTest`, `JsonUtilTest`, `UserRepositoryTest`.
+
+## Pre-commit hook
+
+`.githooks/pre-commit` runs `mvn test` in `user-crud/` before any commit that stages files under `user-crud/`, blocking the commit if tests fail. It is not picked up automatically by a fresh clone (git doesn't version `.git/hooks/`); enable it per clone with either:
+```
+git config core.hooksPath .githooks
+```
+or by copying it into `.git/hooks/pre-commit` and marking it executable (`chmod +x`).

@@ -7,6 +7,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * In-memory {@code User} store backed by a JSON file.
+ *
+ * <p>All users are loaded into memory once, on construction; every mutating
+ * operation (create/update/delete) rewrites the entire file, there is no
+ * incremental/partial write. Callers must not rely on this class for
+ * concurrent or large-scale use.
+ */
 public class UserRepository {
 
     private final Path filePath;
@@ -26,6 +34,11 @@ public class UserRepository {
         return user;
     }
 
+    /**
+     * Returns the live internal list: mutating it or the {@code User}
+     * instances it contains changes in-memory state without persisting
+     * to disk, and does not go through {@link #persist()}.
+     */
     public List<User> findAll() {
         return users;
     }

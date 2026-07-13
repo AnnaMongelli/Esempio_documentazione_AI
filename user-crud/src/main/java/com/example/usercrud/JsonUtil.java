@@ -5,9 +5,20 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Hand-rolled JSON encoder/decoder for {@code List<User>}; not a
+ * general-purpose JSON library.
+ *
+ * <p>{@link #fromJson} matches each user as a flat {@code {...}} block and
+ * does not support {@code {} } characters inside string values (e.g. a name
+ * containing a literal brace will break block matching).
+ */
 public class JsonUtil {
 
     private static final Pattern OBJECT_PATTERN = Pattern.compile("\\{[^{}]*\\}");
+
+    private JsonUtil() {
+    }
 
     public static String toJson(List<User> users) {
         StringBuilder sb = new StringBuilder();

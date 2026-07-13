@@ -1,0 +1,11 @@
+#!/bin/sh
+# Blocca il commit se i test Maven di user-crud non passano.
+
+if git diff --cached --name-only | grep -q '^user-crud/'; then
+    echo "pre-commit: eseguo 'mvn test' in user-crud..."
+    (cd user-crud && mvn -q test)
+    if [ $? -ne 0 ]; then
+        echo "pre-commit: test falliti, commit annullato."
+        exit 1
+    fi
+fi
