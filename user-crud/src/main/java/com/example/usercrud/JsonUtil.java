@@ -55,12 +55,24 @@ public class JsonUtil {
 
     private static String extract(String block, String key, boolean isString) {
         String pattern = isString
-                ? "\"" + key + "\"\\s*:\\s*\"([^\"]*)\""
+                ? "\"" + key + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\""
                 : "\"" + key + "\"\\s*:\\s*(-?\\d+)";
         Matcher m = Pattern.compile(pattern).matcher(block);
         if (m.find()) {
-            return m.group(1);
+            return isString ? unescape(m.group(1)) : m.group(1);
         }
         return isString ? "" : "0";
+    }
+
+    private static String unescape(String value) {
+        StringBuilder sb = new StringBuilder();
+        int i = 0;
+        while (i < value.length()) {
+            char c = value.charAt(i);
+            boolean isEscape = c == '\\' && i + 1 < value.length();
+            sb.append(isEscape ? value.charAt(i + 1) : c);
+            i += isEscape ? 2 : 1;
+        }
+        return sb.toString();
     }
 }
